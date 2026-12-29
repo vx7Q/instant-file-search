@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Instant File Search</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <div id="app" class="app is-scanning" data-state="idle">
+      <section
+        id="island"
+        class="island"
+        data-state="idle"
+        aria-label="Instant File Search"
+      >
+        <!-- Idle pill: visible when collapsed -->
+        <button
+          id="idle-view"
+          class="idle-view"
+          type="button"
+          aria-label="Open Instant File Search"
+          title="Search your files (Alt+Space)"
+        >
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <defs>
+                <linearGradient
+                  id="brand-gradient"
+                  x1="4"
+                  y1="4"
+                  x2="20"
+                  y2="20"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stop-color="#A7F3D0" />
+                  <stop offset="1" stop-color="#34D399" />
+                </linearGradient>
+              </defs>
+              <circle
+                cx="10.7"
+                cy="10.7"
+                r="6.2"
+                stroke="url(#brand-gradient)"
+                stroke-width="2.4"
+              />
+              <path
+                d="M15.5 15.5L20.2 20.2"
+                stroke="url(#brand-gradient)"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span class="idle-label">Instant Search</span>
+          <span class="idle-meta">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="idle-count">…</span>
+          </span>
+        </button>
+
+        <!-- Expanded island: visible after click or Alt+Space -->
+        <div
+          id="expanded-view"
+          class="expanded-view"
+          aria-hidden="true"
+          inert
+        >
+          <div class="search-row">
+            <span class="search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="10.8"
+                  cy="10.8"
+                  r="6.4"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M15.6 15.6L20.3 20.3"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <input
+              id="search-input"
+              class="search-input"
+              type="text"
+              placeholder="Search files by name or folder…"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              role="combobox"
+              aria-label="Search files"
+              aria-autocomplete="list"
+              aria-expanded="true"
+              aria-controls="results-list"
+            />
+            <button
+              id="clear-button"
+              class="clear-button"
+              type="button"
+              aria-label="Clear search"
+              title="Clear search"
+              hidden
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M7 7l10 10M17 7L7 17"
+                  stroke="currentColor"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <kbd class="esc-hint" aria-hidden="true">Esc</kbd>
+          </div>
+
+          <div class="results-header">
+            <span id="results-label" class="results-label" aria-live="polite"
+              >Search your files</span
+            >
+            <span
+              id="roots-label"
+              class="roots-label"
+              title="Desktop · Documents · Downloads"
+              >Desktop · Documents · Downloads</span
+            >
+          </div>
+
+          <div class="results-region">
+            <ul
+              id="results-list"
+              class="results-list"
+              role="listbox"
+              aria-label="Search results"
+              hidden
+            ></ul>
+
+            <div id="empty-state" class="empty-state" data-mode="prompt">
+              <div id="empty-art" class="empty-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="10.5" cy="10.5" r="6.3" />
+                  <path d="M15.3 15.3L20 20" />
+                  <path d="M18.6 3.2l.55 1.45L20.6 5.2l-1.45.55L18.6 7.2l-.55-1.45L16.6 5.2l1.45-.55z" />
+                </svg>
+              </div>
+              <div class="empty-copy">
+                <p id="empty-title" class="empty-title">
+                  Find any file, instantly
+                </p>
+                <p id="empty-desc" class="empty-desc">
+                  Start typing a file name, or add a folder name like “desktop
+                  invoice” or “q4 report”.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <footer class="footer">
+            <div class="hints" aria-hidden="true">
+              <span class="hint">
+                <kbd>↑</kbd><kbd>↓</kbd>
+                <span class="hint-word">Navigate</span>
+              </span>
+              <span class="hint">
+                <kbd>↵</kbd>
+                <span class="hint-word">Open</span>
+              </span>
+              <span class="hint">
+                <kbd>Esc</kbd>
+                <span class="hint-word">Close</span>
+              </span>
+            </div>
+            <div id="footer-status" class="footer-status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="footer-status-text">Indexing files…</span>
+            </div>
+          </footer>
+
+          <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
